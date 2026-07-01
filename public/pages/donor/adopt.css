@@ -1,0 +1,138 @@
+/* CONTAINER */
+.container {
+  padding: 40px;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  padding: 20px;
+}
+
+/* ANIMAL CARD */
+.animal-card {
+  background: #3b2a25;
+  border-radius: 15px;
+  padding: 15px;
+  text-align: center;
+  transition: all 0.3s ease;
+  color: #fff; /* you forgot text color, so congrats on invisible text earlier */
+}
+
+.animal-card:hover {
+  transform: scale(1.05);
+  background: #E76F51;
+}
+
+/* IMAGE */
+.animal-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* TEXT */
+.animal-card h2 {
+  margin: 10px 0 5px;
+  font-size: 22px;
+}
+
+.animal-card p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+/* BUTTON */
+.animal-card button {
+  margin-top: 10px;
+  padding: 10px;
+  width: 100%;
+  border-radius: 10px;
+  border: none;
+  background: #ff8c66;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.animal-card button:hover {
+  background: #ff6b3d;
+}
+
+/* POPUP OVERLAY */
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; /* without this, something random might sit on top and ruin your day */
+}
+
+/* POPUP BOX */
+.popup-box {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  width: 320px;
+  text-align: center;
+  animation: popupFade 0.3s ease;
+}
+
+/* TEXTAREA */
+.popup-box textarea {
+  width: 100%;
+  height: 80px;
+  margin: 10px 0;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  resize: none;
+}
+
+/* BUTTONS */
+.popup-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.popup-actions button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.popup-actions button:first-child {
+  background: #ff8c66;
+}
+
+.popup-actions button:last-child {
+  background: #ccc;
+}
+
+/* HIDDEN */
+.hidden {
+  display: none;
+}
+
+/* ANIMATION */
+@keyframes popupFade {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

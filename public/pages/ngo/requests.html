@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donations Received - PawSupport</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.4s ease forwards;
+    }
+    .filter-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--peach-light);
+      background: rgba(224,122,79,0.1);
+    }
+    .donations-grid { animation: fadeUp 0.4s 0.1s ease both; }
+
+    .donation-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px;
+      transition: all 0.25s ease;
+      animation: fadeUp 0.4s ease forwards;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .donation-card:hover { transform: translateY(-3px); border-color: rgba(255,214,201,0.25); }
+    .donation-card .d-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .donation-card .d-type { display: flex; align-items: center; gap: 8px; }
+    .donation-card .d-emoji { font-size: 26px; }
+    .donation-card .d-label { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--peach-light); }
+    .donation-card .d-amount { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--accent-bright); font-weight: 700; white-space: nowrap; }
+    .donation-card .d-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+    .summary-bar { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; animation: fadeUp 0.4s ease forwards; }
+    .summary-item { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px 22px; display: flex; align-items: center; gap: 12px; }
+    .summary-item .s-icon { font-size: 20px; }
+    .summary-item .s-info .s-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+    .summary-item .s-info .s-val { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--peach-light); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="dashboard.html" class="logo">
+    <img src="../../logo.png" alt="PawSupport">
+    PawSupport
+  </a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="ask.html">Ask Requests</a>
+    <a href="animals.html">Add Animals</a>
+    <a href="requests.html">Donations</a>
+    <a href="approvals.html" class="active">Approvals</a>
+    <a href="profile.html">My Profile</a>
+    <a href="#" class="logout-link" onclick="logout(); return false;">Logout</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+
+  <div class="page-header">
+    <div class="eyebrow">Incoming Support</div>
+    <h1>Donations Received 💝</h1>
+    <p>Track all the generous contributions made to your shelter.</p>
+  </div>
+
+  <div class="summary-bar" id="summaryBar">
+    <div class="summary-item"><div class="s-icon">⏳</div><div class="s-info"><div class="s-label">Loading</div><div class="s-val">—</div></div></div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterDonations('all', this)">All</button>
+    <button class="filter-btn" onclick="filterDonations('money', this)">💰 Money</button>
+    <button class="filter-btn" onclick="filterDonations('food', this)">🥘 Food</button>
+    <button class="filter-btn" onclick="filterDonations('items', this)">📦 Items</button>
+  </div>
+
+  <div id="donationsList" class="donations-grid cards-grid">
+    <div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">💝</div>
+      <p>Loading donations…</p>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+  const typeEmoji = { money: "💰", food: "🥘", items: "📦" };
+  const typeClass = { money: "type-money", food: "type-food", items: "type-items" };
+
+  let allDonations = [];
+
+  function loadDonations() {
+    fetch(`http://localhost:3000/ngo/donations/${profile.ngo_id}`)
+      .then(res => res.json())
+      .then(data => {
+        allDonations = data || [];
+        renderSummary(allDonations);
+        renderDonations(allDonations);
+      })
+      .catch(err => console.error("Donations load error:", err));
+  }
+
+  function renderSummary(data) {
+    const total = data.length;
+    const money = data.filter(d => d.donation_type === "money").length;
+    const food  = data.filter(d => d.donation_type === "food").length;
+    const items = data.filter(d => d.donation_type === "items").length;
+
+    document.getElementById("summaryBar").innerHTML = `
+      <div class="summary-item"><div class="s-icon">💝</div><div class="s-info"><div class="s-label">Total</div><div class="s-val">${total}</div></div></div>
+      <div class="summary-item"><div class="s-icon">💰</div><div class="s-info"><div class="s-label">Money</div><div class="s-val">${money}</div></div></div>
+      <div class="summary-item"><div class="s-icon">🥘</div><div class="s-info"><div class="s-label">Food</div><div class="s-val">${food}</div></div></div>
+      <div class="summary-item"><div class="s-icon">📦</div><div class="s-info"><div class="s-label">Items</div><div class="s-val">${items}</div></div></div>
+    `;
+  }
+
+  function renderDonations(data) {
+    const container = document.getElementById("donationsList");
+
+    if (!data || data.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-icon">💝</div>
+          <p>No donations received yet. Create requests to start receiving support!</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = data.map(d => `
+      <div class="donation-card">
+        <div class="d-top">
+          <div class="d-type">
+            <span class="d-emoji">${typeEmoji[d.donation_type] || "🎁"}</span>
+            <div>
+              <div class="d-label">${capitalize(d.donation_type || 'Donation')}</div>
+              <span class="badge ${typeClass[d.donation_type] || ''}">${d.donation_type || 'gift'}</span>
+            </div>
+          </div>
+          <div class="d-amount">${formatAmount(d)}</div>
+        </div>
+        ${d.description ? `<div class="d-desc">${d.description}</div>` : ''}
+        <div style="font-size:12px;color:var(--text-muted)">Status: <strong>${d.status}</strong></div>
+      </div>
+    `).join('');
+  }
+
+  function filterDonations(filter, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = filter === 'all' ? allDonations : allDonations.filter(d => d.donation_type === filter);
+    renderDonations(filtered);
+  }
+
+  function formatAmount(d) {
+    if (d.donation_type === 'money') return `₹${Number(d.amount).toLocaleString('en-IN')}`;
+    return `${d.amount} units`;
+  }
+
+  function capitalize(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+
+  loadDonations();
+</script>
+</body>
+</html>

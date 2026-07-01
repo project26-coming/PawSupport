@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Animals - PawSupport</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .form-card { animation: fadeUp 0.4s ease forwards; position: sticky; top: 88px; }
+    .animal-list-section { animation: fadeUp 0.4s 0.1s ease both; }
+
+    .delete-btn-small {
+      background: rgba(200,50,50,0.1);
+      border: 1px solid rgba(200,50,50,0.35);
+      color: #ff8080;
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 12px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .delete-btn-small:hover { background: rgba(200,50,50,0.2); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="dashboard.html" class="logo">
+    <img src="../../logo.png" alt="PawSupport">
+    PawSupport
+  </a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="ask.html">Ask Requests</a>
+    <a href="animals.html">Add Animals</a>
+    <a href="approvals.html" class="active">Approvals</a>
+    <a href="profile.html">My Profile</a>
+    <a href="#" class="logout-link" onclick="logout(); return false;">Logout</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+
+  <div class="page-header">
+    <div class="eyebrow">Animal Management</div>
+    <h1>Add & Manage Animals 🐾</h1>
+    <p>List animals in your care and track their details for potential adoption.</p>
+  </div>
+
+  <div class="layout">
+
+    <!-- Form -->
+    <div class="glass-card form-card">
+      <h2>🐶 Register Animal</h2>
+      <form id="animalForm" class="styled-form">
+
+        <div class="form-group">
+          <label>Animal Name</label>
+          <input type="text" id="name" class="styled-input" placeholder="e.g. Bella" required>
+        </div>
+
+        <div class="form-group">
+          <label>Type</label>
+          <select id="type" class="styled-select" required>
+            <option value="">Select type</option>
+            <option value="Dog">🐶 Dog</option>
+            <option value="Cat">🐱 Cat</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Age (years)</label>
+          <input type="number" id="age" class="styled-input" placeholder="e.g. 2" min="0" max="30">
+        </div>
+
+        <div class="form-group">
+          <label>Image URL (optional)</label>
+          <input type="text" id="image_url" class="styled-input" placeholder="https://example.com/image.jpg">
+        </div>
+
+        <div class="form-group">
+          <label>Description (optional)</label>
+          <textarea id="desc" class="styled-textarea" placeholder="Any notes about this animal..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">Add Animal →</button>
+      </form>
+    </div>
+
+    <!-- Animal list -->
+    <div class="animal-list-section">
+      <div class="section-title">🏠 Your Animals</div>
+      <div class="section-divider"></div>
+      <div id="animalList" class="cards-grid">
+        <div class="empty-state">
+          <div class="empty-icon">🐾</div>
+          <p>Loading animals…</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+  const typeEmoji = { Dog: "🐶", Cat: "🐱" };
+
+  document.getElementById("animalForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const btn = e.target.querySelector("button[type=submit]");
+    btn.textContent = "Adding…";
+    btn.disabled = true;
+
+    const name      = document.getElementById("name").value.trim();
+    const type      = document.getElementById("type").value;
+    const age       = document.getElementById("age").value;
+    const image_url = document.getElementById("image_url").value.trim();
+    const desc      = document.getElementById("desc").value.trim();
+
+    fetch("http://localhost:3000/ngo/animals/add", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ngo_id: profile.ngo_id,
+        name, type, age, image_url,
+        description: desc
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      btn.textContent = "Add Animal →";
+      btn.disabled = false;
+      if (data.error) { showToast(data.error, "error"); return; }
+      showToast(`${typeEmoji[type] || "🐾"} ${name} added successfully!`, "success");
+      e.target.reset();
+      loadAnimals();
+    })
+    .catch(err => {
+      btn.textContent = "Add Animal →";
+      btn.disabled = false;
+      console.error(err);
+      showToast("Could not reach server.", "error");
+    });
+  });
+
+  function loadAnimals() {
+    fetch(`http://localhost:3000/ngo/animals/${profile.ngo_id}`)
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById("animalList");
+
+        if (!data || data.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1">
+              <div class="empty-icon">🐾</div>
+              <p>No animals listed yet. Add your first one!</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = data.map(a => `
+          <div class="item-card">
+            <span class="card-emoji">${typeEmoji[a.type] || "🐾"}</span>
+            <h3>${a.name}</h3>
+            <div class="card-meta">
+              <div class="meta-row"><span class="badge">${a.type}</span></div>
+              <div class="meta-row">🎂 Age: ${a.age != null ? a.age + ' yr' + (a.age != 1 ? 's' : '') : 'Unknown'}</div>
+              <div class="meta-row"><span class="badge">${a.adoption_status}</span></div>
+              ${a.description ? `<div class="meta-row" style="margin-top:4px;color:var(--text-muted);font-size:12px;">${a.description}</div>` : ''}
+            </div>
+            <button class="delete-btn-small" onclick="deleteAnimal(${a.animal_id}, '${a.name.replace(/'/g, "\\'")}')">Remove</button>
+          </div>
+        `).join('');
+      })
+      .catch(err => console.error("Animal load error:", err));
+  }
+
+  function deleteAnimal(animal_id, name) {
+    showModal(
+      "Remove Animal",
+      `Are you sure you want to remove <strong>${name}</strong> from your list?`,
+      "Remove",
+      () => {
+        fetch("http://localhost:3000/ngo/animals/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ animal_id, ngo_id: profile.ngo_id })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) { showToast(data.error, "error"); return; }
+          showToast(`${name} removed.`, "info");
+          loadAnimals();
+        })
+        .catch(err => console.error(err));
+      },
+      true
+    );
+  }
+
+  loadAnimals();
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+/* GENERAL LAYOUT */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #2b1a14;
+  color: #FFD6C9;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  text-align: center;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+/* TOGGLE BUTTONS */
+.toggle-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.toggle-buttons button {
+  padding: 10px 15px;
+  border-radius: 10px;
+  border: none;
+  background: #E76F51;
+  color: #FFD6C9;
+  cursor: pointer;
+}
+
+/* FORM ELEMENTS */
+select,
+input,
+button {
+  width: 300px;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+}
+
+input,
+select {
+  background: #444;
+  color: white;
+}
+
+button {
+  background: #E76F51;
+  color: #FFD6C9;
+  cursor: pointer;
+}
+
+/* SECTIONS */
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* DROPDOWN */
+.custom-dropdown {
+  width: 300px;
+  position: relative;
+}
+
+.dropdown-header {
+  background: #444;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.dropdown-options {
+  display: none;
+  position: absolute;
+  top: 110%;
+  width: 100%;
+  background: #333;
+  border-radius: 10px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.dropdown-options div {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.dropdown-options div:hover {
+  background: #E76F51;
+}
+
+/* REQUEST GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  width: 90%;
+}
+
+.request-card {
+  background: #5a2d1f;
+  padding: 15px;
+  border-radius: 15px;
+  transition: 0.3s;
+}
+
+.request-card:hover {
+  transform: scale(1.05);
+  background: #E76F51;
+}
+
+/* POPUP */
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.popup-box {
+  background: #5a2d1f;
+  padding: 20px;
+  border-radius: 15px;
+  width: 300px;
+  text-align: center;
+  animation: popupFade 0.3s ease;
+}
+
+.popup-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.popup-actions button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.popup-actions button:first-child {
+  background: #ff8c66;
+}
+
+.popup-actions button:last-child {
+  background: #ccc;
+  color: black;
+}
+
+/* ANIMATION */
+@keyframes popupFade {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animal-card {
+  background: #3b2a25;
+  border-radius: 15px;
+  padding: 15px;
+  text-align: center;
+  transition: 0.3s;
+}
+
+.animal-card:hover {
+  transform: scale(1.05);
+  background: #E76F51;
+}
+
+/* IMAGE */
+.animal-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+/* NAME */
+.animal-card h2 {
+  margin: 10px 0 5px;
+  font-size: 22px;
+}
+/* TEXT */
+.animal-card p {
+  margin: 3px 0;
+}
+/* BUTTON */
+.animal-card button {
+  margin-top: 10px;
+  padding: 10px;
+  width: 100%;
+  border-radius: 10px;
+  border: none;
+  background: #ff8c66;
+  cursor: pointer;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  padding: 20px;
+}

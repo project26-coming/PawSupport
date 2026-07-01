@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Status - PawSupport</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="approvals.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">
+    <img src="../../logo.png">
+    PawSupport
+  </div>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="donate.html">Donate</a>
+    <a href="adopt.html">Adopt</a>
+    <a href="approvals.html">Status</a>
+    <a href="profile.html">My Profile</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</nav>
+
+<div class="container">
+  <h1>Donations & Adoption Status 🐾</h1>
+
+  <h2>Your Donations</h2>
+  <div id="donationsList" class="grid"></div>
+
+  <h2>Your Adoptions</h2>
+  <div id="adoptionsList" class="grid"></div>
+</div>
+
+<script src="approvals.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

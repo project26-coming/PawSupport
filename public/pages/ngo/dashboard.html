@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NGO Dashboard - PawSupport</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .welcome-banner {
+      background: linear-gradient(135deg, rgba(90,45,31,0.5) 0%, rgba(160,85,53,0.25) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 32px 36px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      animation: fadeUp 0.5s ease forwards;
+    }
+    .welcome-banner .banner-left h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      color: var(--peach-light);
+      margin-bottom: 6px;
+    }
+    .welcome-banner .banner-left p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .welcome-banner .banner-icon { font-size: 56px; opacity: 0.8; }
+
+    .stats-grid    { animation: fadeUp 0.5s 0.1s ease both; }
+    .quick-links   { margin-top: 36px; animation: fadeUp 0.5s 0.2s ease both; }
+
+    .quick-links-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .quick-link-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .quick-link-card:hover {
+      border-color: rgba(255,214,201,0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+    .quick-link-card .ql-icon  { font-size: 30px; }
+    .quick-link-card .ql-title { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--peach-light); }
+    .quick-link-card .ql-desc  { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .ql-arrow { margin-top: auto; color: var(--accent); font-size: 18px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="dashboard.html" class="logo">
+    <img src="../../logo.png" alt="PawSupport">
+    PawSupport
+  </a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="ask.html">Ask Requests</a>
+    <a href="animals.html">Add Animals</a>
+    <a href="approvals.html" class="active">Approvals</a>
+    <a href="profile.html">My Profile</a>
+    <a href="#" class="logout-link" onclick="logout(); return false;">Logout</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+
+  <div class="welcome-banner">
+    <div class="banner-left">
+      <h1 id="welcomeText">Welcome back! 🐾</h1>
+      <p>Manage your organisation, animals, and donation requests from here.</p>
+    </div>
+    <div class="banner-icon">🏠</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-icon">📋</span>
+      <div class="stat-label">Total Requests</div>
+      <div class="stat-value" id="statRequests">—</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">⏳</span>
+      <div class="stat-label">Pending Adoptions</div>
+      <div class="stat-value" id="statPending">—</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🐾</span>
+      <div class="stat-label">Animals Listed</div>
+      <div class="stat-value" id="statAnimals">—</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">💝</span>
+      <div class="stat-label">Donations Received</div>
+      <div class="stat-value" id="statDonations">—</div>
+    </div>
+  </div>
+
+  <div class="quick-links">
+    <div class="section-title">Quick Actions</div>
+    <div class="section-divider"></div>
+    <div class="quick-links-grid">
+      <a href="ask.html" class="quick-link-card">
+        <div class="ql-icon">📝</div>
+        <div class="ql-title">Create a Request</div>
+        <div class="ql-desc">Ask donors for money, food, or supply items for your shelter.</div>
+        <div class="ql-arrow">→</div>
+      </a>
+      <a href="animals.html" class="quick-link-card">
+        <div class="ql-icon">🐶</div>
+        <div class="ql-title">Add Animals</div>
+        <div class="ql-desc">List animals in your care and make them available for adoption.</div>
+        <div class="ql-arrow">→</div>
+      </a>
+      <a href="requests.html" class="quick-link-card">
+        <div class="ql-icon">💌</div>
+        <div class="ql-title">View Donations</div>
+        <div class="ql-desc">See all donations received from generous donors.</div>
+        <div class="ql-arrow">→</div>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+  function loadStats() {
+    fetch(`http://localhost:3000/ngo/stats/${profile.ngo_id}`)
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("statRequests").textContent  = data.total_requests  ?? "—";
+        document.getElementById("statPending").textContent   = data.pending          ?? "—";
+        document.getElementById("statAnimals").textContent   = data.total_animals    ?? "—";
+        document.getElementById("statDonations").textContent = data.total_donations  ?? "—";
+      })
+      .catch(err => console.error("Stats error:", err));
+  }
+
+  loadStats();
+</script>
+</body>
+</html>

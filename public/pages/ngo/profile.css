@@ -1,0 +1,103 @@
+body {
+  margin: 0;
+  font-family: Poppins;
+  background: #381205;
+}
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 15px 30px;
+  background: #5a2d1f;
+  color: white;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  color: #FFD6C9;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.logo img {
+  width: 35px;
+  height: 35px;
+  filter: invert(1);
+}
+
+.nav-links a {
+  margin-left: 20px;
+  color: #FFD6C9;
+  text-decoration: none;
+}
+
+/* MAIN */
+.container {
+  padding: 40px;
+}
+
+h1 {
+  color: #5a2d1f;
+}
+
+p {
+  color: #6D6875;
+}
+
+/* CARDS */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.card {
+  background: #FFD6C9;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+  margin: 0;
+  color: #5a2d1f;
+}
+
+.card p {
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.logout-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+
+  background: #F4A261;
+  color: white;
+
+  width: 450px;
+  padding: 40px 30px; 
+  border-radius: 25px;
+
+  text-align: center;
+
+  font-weight: bold;
+  font-size: 20px; 
+
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  z-index: 9999;
+}
+
+.delete-btn {
+  background: red;
+}

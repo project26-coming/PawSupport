@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask Requests - PawSupport</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ask-layout { display:grid; grid-template-columns:1fr 360px; gap:28px; align-items:start; }
+    .form-side { animation:fadeUp 0.4s ease forwards; }
+
+    .tip-card { background:rgba(244,162,97,0.07); border:1px solid rgba(244,162,97,0.2); border-radius:16px; padding:24px; animation:fadeUp 0.4s 0.1s ease both; }
+    .tip-card h3 { font-family:'Playfair Display',serif; color:var(--accent-bright); font-size:16px; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+    .tip-card ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .tip-card li { font-size:13px; color:var(--text-muted); line-height:1.5; display:flex; gap:8px; }
+    .tip-card li::before { content:'→'; color:var(--accent); flex-shrink:0; margin-top:1px; }
+
+    .type-selector { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .type-option { position:relative; }
+    .type-option input[type="radio"] { position:absolute; opacity:0; width:0; height:0; }
+    .type-option label { display:flex; flex-direction:column; align-items:center; gap:6px; padding:16px 10px; border-radius:12px; border:1px solid var(--card-border); background:var(--card-bg); cursor:pointer; transition:all 0.2s; font-size:13px; font-weight:500; color:var(--text-muted); text-align:center; }
+    .type-option label .type-emoji { font-size:22px; }
+    .type-option input:checked + label { border-color:var(--accent); background:rgba(224,122,79,0.12); color:var(--peach-light); }
+    .type-option label:hover { border-color:rgba(255,214,201,0.3); color:var(--peach-light); }
+
+    .my-requests-section { margin-top:48px; animation:fadeUp 0.4s 0.2s ease both; }
+
+    /* Status badges for donation_requests.status: open | fulfilled | closed */
+    .req-badge { border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .req-badge.open      { background:rgba(255,152,0,0.15);  border:1px solid rgba(255,152,0,0.4);  color:#ffb74d; }
+    .req-badge.fulfilled { background:rgba(76,175,80,0.15);  border:1px solid rgba(76,175,80,0.4);  color:#81c784; }
+    .req-badge.closed    { background:rgba(200,50,50,0.12);  border:1px solid rgba(200,50,50,0.35); color:#ff8080; }
+
+    .btn-close-req { background:rgba(200,50,50,0.08); border:1px solid rgba(200,50,50,0.3); color:#ff8080; border-radius:7px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s; font-family:'DM Sans',sans-serif; margin-top:10px; }
+    .btn-close-req:hover { background:rgba(200,50,50,0.18); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="dashboard.html" class="logo">
+    <img src="../../logo.png" alt="PawSupport"> PawSupport
+  </a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="ask.html" class="active">Ask Requests</a>
+    <a href="animals.html">Add Animals</a>
+    <a href="approvals.html">Approvals</a>
+    <a href="profile.html">My Profile</a>
+    <a href="#" class="logout-link" onclick="logout(); return false;">Logout</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+
+  <div class="page-header">
+    <div class="eyebrow">Donation Requests</div>
+    <h1>Create a Request 📝</h1>
+    <p>Reach out to donors and tell them what your shelter needs most.</p>
+  </div>
+
+  <div class="ask-layout">
+
+    <div class="form-side">
+      <div class="glass-card">
+        <h2>📋 New Request</h2>
+        <form id="requestForm" class="styled-form">
+
+          <div class="form-group">
+            <label>Request Title</label>
+            <input type="text" id="title" class="styled-input" placeholder="e.g. Urgent food supplies needed" required>
+          </div>
+
+          <div class="form-group">
+            <label>What do you need?</label>
+            <div class="type-selector">
+              <div class="type-option">
+                <input type="radio" name="reqType" id="typeMoney" value="money" checked>
+                <label for="typeMoney"><span class="type-emoji">💰</span>Money</label>
+              </div>
+              <div class="type-option">
+                <input type="radio" name="reqType" id="typeFood" value="food">
+                <label for="typeFood"><span class="type-emoji">🥘</span>Food</label>
+              </div>
+              <div class="type-option">
+                <input type="radio" name="reqType" id="typeItems" value="items">
+                <label for="typeItems"><span class="type-emoji">📦</span>Items</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Quantity / Amount</label>
+            <input type="number" id="quantity" class="styled-input" placeholder="e.g. 50" min="1" required>
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="desc" class="styled-textarea" placeholder="Explain what you need and why it matters…" required></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">Submit Request →</button>
+        </form>
+      </div>
+    </div>
+
+    <div>
+      <div class="tip-card">
+        <h3>💡 Tips for better requests</h3>
+        <ul>
+          <li>Be specific — "50kg of dry dog food" converts better than "food".</li>
+          <li>Add a compelling description — donors respond to impact.</li>
+          <li>Include urgency if animals are in immediate need.</li>
+          <li>Accurate quantities build trust with donors.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Your Requests -->
+  <div class="my-requests-section">
+    <div class="section-title">📋 Your Requests</div>
+    <div class="section-divider"></div>
+    <!--
+      Status meanings:
+        open      — active, visible to donors
+        fulfilled — a donor's donation marked 'received' by NGO — request auto-closed by server
+        closed    — manually closed by NGO (Close button below)
+    -->
+    <div id="myRequests" class="cards-grid">
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">📋</div><p>Loading your requests…</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+  const typeEmoji = { money:"💰", food:"🥘", items:"📦" };
+
+  // ── CREATE REQUEST ─────────────────────────────────────
+  document.getElementById("requestForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const btn = e.target.querySelector("button[type=submit]");
+    btn.textContent = "Submitting…"; btn.disabled = true;
+
+    const title    = document.getElementById("title").value.trim();
+    const type     = document.querySelector('input[name="reqType"]:checked').value;
+    const quantity = document.getElementById("quantity").value;
+    const desc     = document.getElementById("desc").value.trim();
+
+    fetch("http://localhost:3000/ngo/requests/create", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ ngo_id:profile.ngo_id, title, description:desc, request_type:type, quantity })
+    })
+    .then(r => r.json())
+    .then(data => {
+      btn.textContent = "Submit Request →"; btn.disabled = false;
+      if (data.error) { showToast(data.error,"error"); return; }
+      showToast("✅ Request submitted!", "success");
+      e.target.reset();
+      loadMyRequests();
+    })
+    .catch(() => { btn.textContent="Submit Request →"; btn.disabled=false; showToast("Could not reach server.","error"); });
+  });
+
+  // ── LOAD REQUESTS ──────────────────────────────────────
+  function loadMyRequests() {
+    fetch(`http://localhost:3000/ngo/requests/${profile.ngo_id}`)
+      .then(r => r.json())
+      .then(data => {
+        const c = document.getElementById("myRequests");
+        if (!data || data.length === 0) {
+          c.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📋</div><p>No requests yet. Create your first one above!</p></div>`;
+          return;
+        }
+
+        c.innerHTML = data.map(r => {
+          const status = r.status || 'open';
+
+          // Close button: only show when status is 'fulfilled' (donor fulfilled it)
+          // or 'open' (NGO wants to manually close it)
+          // NOT shown when already 'closed'
+          const canClose = status !== 'closed';
+
+          return `
+            <div class="item-card">
+              <span class="card-emoji">${typeEmoji[r.request_type] || "📦"}</span>
+              <h3>${r.title}</h3>
+              <div class="card-meta">
+                <div class="meta-row">
+                  <span class="badge">${r.request_type}</span>
+                  <span class="req-badge ${status}" style="margin-left:4px">${status}</span>
+                </div>
+                <div class="meta-row">Qty: ${r.quantity}</div>
+                ${r.description ? `<div class="meta-row" style="margin-top:4px;color:var(--text-muted);font-size:12px;line-height:1.4">${r.description}</div>` : ''}
+              </div>
+              ${canClose ? `<button class="btn-close-req" onclick="closeRequest(${r.request_id})">Close Request</button>` : ''}
+            </div>
+          `;
+        }).join('');
+      })
+      .catch(err => console.error("Load requests error:", err));
+  }
+
+  // ── CLOSE REQUEST ──────────────────────────────────────
+  function closeRequest(request_id) {
+    showModal(
+      "Close Request",
+      "Are you sure you want to close this request? It will no longer be visible to donors.",
+      "Close Request",
+      () => {
+        fetch("http://localhost:3000/ngo/requests/close", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({ request_id, ngo_id: profile.ngo_id })
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) { showToast(data.error,"error"); return; }
+          showToast("Request closed.", "info");
+          loadMyRequests();
+        })
+        .catch(() => showToast("Could not reach server.","error"));
+      },
+      true
+    );
+  }
+
+  loadMyRequests();
+</script>
+</body>
+</html>

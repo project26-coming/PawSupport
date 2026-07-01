@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approvals - PawSupport</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tabs { display:flex; gap:8px; margin-bottom:32px; border-bottom:1px solid var(--card-border); padding-bottom:0; }
+    .tab-btn { background:none; border:none; border-bottom:2px solid transparent; padding:12px 20px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; color:var(--text-muted); cursor:pointer; transition:all 0.2s; margin-bottom:-1px; }
+    .tab-btn:hover  { color:var(--peach-light); }
+    .tab-btn.active { color:var(--accent-bright); border-bottom-color:var(--accent-bright); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    .approval-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:24px; display:flex; flex-direction:column; gap:12px; transition:all 0.25s; animation:fadeUp 0.4s ease forwards; }
+    .approval-card:hover { border-color:rgba(255,214,201,0.25); transform:translateY(-2px); }
+    .approval-card .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .approval-card h3 { font-family:'Playfair Display',serif; font-size:17px; color:var(--peach-light); }
+    .approval-card .meta { font-size:13px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px; }
+    .approval-card .desc { font-size:13px; color:var(--text-muted); line-height:1.5; font-style:italic; }
+    .action-row { display:flex; gap:10px; margin-top:6px; flex-wrap:wrap; }
+
+    .btn-approve  { background:rgba(76,175,80,0.12);  border:1px solid rgba(76,175,80,0.4);   color:#81c784; padding:8px 18px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+    .btn-approve:hover  { background:rgba(76,175,80,0.22); }
+    .btn-reject   { background:rgba(200,50,50,0.1);   border:1px solid rgba(200,50,50,0.35);  color:#ff8080; padding:8px 18px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+    .btn-reject:hover   { background:rgba(200,50,50,0.2); }
+    .btn-received { background:rgba(33,150,243,0.1);  border:1px solid rgba(33,150,243,0.35); color:#64b5f6; padding:8px 18px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+    .btn-received:hover { background:rgba(33,150,243,0.2); }
+
+    .badge-requested { background:rgba(255,214,201,0.08); border:1px solid var(--card-border);   color:var(--text-muted); border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .badge-approved  { background:rgba(76,175,80,0.15);   border:1px solid rgba(76,175,80,0.4);  color:#81c784; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .badge-rejected  { background:rgba(200,50,50,0.12);   border:1px solid rgba(200,50,50,0.35); color:#ff8080; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .badge-received  { background:rgba(33,150,243,0.12);  border:1px solid rgba(33,150,243,0.35);color:#64b5f6; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .badge-pending   { background:rgba(255,152,0,0.15);   border:1px solid rgba(255,152,0,0.4);  color:#ffb74d; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .badge-open      { background:rgba(255,152,0,0.15);   border:1px solid rgba(255,152,0,0.4);  color:#ffb74d; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .badge-fulfilled { background:rgba(76,175,80,0.15);   border:1px solid rgba(76,175,80,0.4);  color:#81c784; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .badge-closed    { background:rgba(200,50,50,0.12);   border:1px solid rgba(200,50,50,0.35); color:#ff8080; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+
+    .filter-bar { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+    .filter-btn { background:var(--card-bg); border:1px solid var(--card-border); color:var(--text-muted); border-radius:20px; padding:6px 16px; font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; cursor:pointer; transition:all 0.2s; }
+    .filter-btn:hover,.filter-btn.active { border-color:var(--accent); color:var(--peach-light); background:rgba(224,122,79,0.1); }
+
+    .linked-req-tag { font-size:12px; color:var(--text-muted); background:rgba(255,214,201,0.05); border:1px solid var(--card-border); border-radius:8px; padding:6px 10px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="dashboard.html" class="logo">
+    <img src="../../logo.png" alt="PawSupport"> PawSupport
+  </a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="ask.html">Ask Requests</a>
+    <a href="animals.html">Add Animals</a>
+    <a href="approvals.html" class="active">Approvals</a>
+    <a href="profile.html">My Profile</a>
+    <a href="#" class="logout-link" onclick="logout(); return false;">Logout</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+
+  <div class="page-header">
+    <div class="eyebrow">Manage Actions</div>
+    <h1>Approvals 📋</h1>
+    <p>Review adoption requests and manage incoming donations.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('adoptions',this)">🐾 Adoption Requests</button>
+    <button class="tab-btn"       onclick="switchTab('donations', this)">💝 Donation Updates</button>
+  </div>
+
+  <!-- ADOPTIONS -->
+  <div id="tab-adoptions" class="tab-panel active">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterAdoptions('all',     this)">All</button>
+      <button class="filter-btn"        onclick="filterAdoptions('pending', this)">⏳ Pending</button>
+      <button class="filter-btn"        onclick="filterAdoptions('approved',this)">✅ Approved</button>
+      <button class="filter-btn"        onclick="filterAdoptions('rejected',this)">❌ Rejected</button>
+    </div>
+    <div id="adoptionsList" class="cards-grid">
+      <div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🐾</div><p>Loading…</p></div>
+    </div>
+  </div>
+
+  <!-- DONATIONS -->
+  <div id="tab-donations" class="tab-panel">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterDonations('all',      this)">All</button>
+      <button class="filter-btn"        onclick="filterDonations('requested',this)">⏳ Pending</button>
+      <button class="filter-btn"        onclick="filterDonations('approved', this)">👍 Approved</button>
+      <button class="filter-btn"        onclick="filterDonations('received', this)">✅ Received</button>
+      <button class="filter-btn"        onclick="filterDonations('rejected', this)">❌ Rejected</button>
+    </div>
+    <div id="donationsList" class="cards-grid">
+      <div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">💝</div><p>Loading…</p></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+  const typeEmoji = { money:"💰", food:"🥘", items:"📦" };
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`tab-${tab}`).classList.add('active');
+  }
+
+  // ── ADOPTIONS ──────────────────────────────────────────
+  let allAdoptions = [];
+
+  function loadAdoptions() {
+    fetch(`http://localhost:3000/ngo/adoption-requests/${profile.ngo_id}`)
+      .then(r => r.json())
+      .then(data => { allAdoptions = data || []; renderAdoptions(allAdoptions); })
+      .catch(err => console.error(err));
+  }
+
+  function renderAdoptions(data) {
+    const c = document.getElementById("adoptionsList");
+    if (!data.length) {
+      c.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🐾</div><p>No adoption requests yet.</p></div>`;
+      return;
+    }
+    c.innerHTML = data.map(r => `
+      <div class="approval-card">
+        <div class="card-top">
+          <div>
+            <h3>🐾 ${r.animal_name} <span style="font-size:13px;color:var(--text-muted)">(${r.animal_type})</span></h3>
+            <div class="meta" style="margin-top:6px">
+              <span>👤 Donor: <strong style="color:var(--peach-light)">${r.donor_name}</strong></span>
+              ${r.donor_contact ? `<span>📞 ${r.donor_contact}</span>` : ''}
+              <span>📅 ${new Date(r.request_date).toLocaleDateString('en-IN')}</span>
+            </div>
+          </div>
+          <span class="badge-${r.status}">${r.status}</span>
+        </div>
+        ${r.req_desc ? `<div class="desc">"${r.req_desc}"</div>` : ''}
+        ${r.remarks  ? `<div style="font-size:12px;color:var(--text-muted)">Remarks: ${r.remarks}</div>` : ''}
+        ${r.status === 'pending' ? `
+          <div class="action-row">
+            <button class="btn-approve" onclick="respondAdoption(${r.request_id},'approved')">✅ Approve</button>
+            <button class="btn-reject"  onclick="respondAdoption(${r.request_id},'rejected')">❌ Reject</button>
+          </div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function filterAdoptions(status, btn) {
+    document.querySelectorAll('#tab-adoptions .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAdoptions(status === 'all' ? allAdoptions : allAdoptions.filter(r => r.status === status));
+  }
+
+  function respondAdoption(request_id, status) {
+    showModal(
+      status === 'approved' ? '✅ Approve Adoption' : '❌ Reject Adoption',
+      status === 'approved'
+        ? 'Approving will mark the animal as <strong>adopted</strong> and assign the donor automatically.'
+        : 'This will reject the adoption request.',
+      status === 'approved' ? 'Approve' : 'Reject',
+      () => {
+        fetch("http://localhost:3000/ngo/adoption-requests/respond", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({ request_id, status })
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) { showToast(data.error,"error"); return; }
+          showToast(status === 'approved' ? 'Adoption approved! 🐾 Animal marked as adopted.' : 'Adoption rejected.', "success");
+          loadAdoptions();
+        })
+        .catch(() => showToast("Could not reach server.","error"));
+      },
+      status === 'rejected'
+    );
+  }
+
+  // ── DONATIONS ──────────────────────────────────────────
+  let allDonations = [];
+
+  function loadDonations() {
+    fetch(`http://localhost:3000/ngo/donations/${profile.ngo_id}`)
+      .then(r => r.json())
+      .then(data => { allDonations = data || []; renderDonations(allDonations); })
+      .catch(err => console.error(err));
+  }
+
+  function renderDonations(data) {
+    const c = document.getElementById("donationsList");
+    if (!data.length) {
+      c.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">💝</div><p>No donations yet.</p></div>`;
+      return;
+    }
+
+    c.innerHTML = data.map(d => {
+      const amountStr = d.donation_type === 'money'
+        ? `₹${Number(d.amount).toLocaleString('en-IN')}`
+        : `${d.amount} units`;
+
+      let actions = '';
+      if (d.status === 'requested') {
+        actions = `
+          <div class="action-row">
+            <button class="btn-approve"  onclick="updateDonation(${d.donation_id},'approved')">👍 Approve</button>
+            <button class="btn-reject"   onclick="updateDonation(${d.donation_id},'rejected')">❌ Reject</button>
+          </div>`;
+      } else if (d.status === 'approved') {
+        actions = `
+          <div class="action-row">
+            <button class="btn-received" onclick="updateDonation(${d.donation_id},'received')">✅ Mark Received</button>
+          </div>`;
+      }
+
+      // Show linked request info if this donation came from a request
+      const linkedInfo = d.request_id
+        ? `<div class="linked-req-tag">
+             📋 Linked request: <strong>${d.request_id}</strong>
+             <span class="badge-${d.request_status || 'open'}" style="margin-left:6px">${d.request_status || 'open'}</span>
+           </div>`
+        : `<div style="font-size:12px;color:var(--text-muted)">📌 Direct donation</div>`;
+
+      return `
+        <div class="approval-card">
+          <div class="card-top">
+            <div>
+              <h3>${typeEmoji[d.donation_type]||"🎁"} ${capitalize(d.donation_type)} — <span style="color:var(--accent-bright)">${amountStr}</span></h3>
+              <div class="meta" style="margin-top:6px">
+                <span>👤 From: <strong style="color:var(--peach-light)">${d.donor_name||'Unknown'}</strong></span>
+                <span>📅 ${new Date(d.created_at).toLocaleDateString('en-IN')}</span>
+              </div>
+            </div>
+            <span class="badge-${d.status}">${d.status}</span>
+          </div>
+          ${linkedInfo}
+          ${d.description ? `<div class="desc">"${d.description}"</div>` : ''}
+          ${actions}
+        </div>`;
+    }).join('');
+  }
+
+  function filterDonations(status, btn) {
+    document.querySelectorAll('#tab-donations .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDonations(status === 'all' ? allDonations : allDonations.filter(d => d.status === status));
+  }
+
+  function updateDonation(donation_id, status) {
+    const cfg = {
+      approved: { icon:'👍', label:'Approve',         msg:'Approve this donation? The donor will see it as approved.' },
+      rejected: { icon:'❌', label:'Reject',          msg:'Reject this donation? This cannot be undone.' },
+      received: { icon:'✅', label:'Mark as Received', msg:'Confirm you physically received this donation. If linked to a request, that request will be marked <strong>fulfilled</strong>.' }
+    }[status];
+
+    showModal(`${cfg.icon} ${cfg.label}`, cfg.msg, cfg.label, () => {
+      fetch("http://localhost:3000/ngo/donations/update-status", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ donation_id, status })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) { showToast(data.error,"error"); return; }
+        showToast(
+          status === 'received' ? 'Donation received! Linked request marked fulfilled if applicable. ✅' : `Donation ${status}.`,
+          "success"
+        );
+        loadDonations();
+      })
+      .catch(() => showToast("Could not reach server.","error"));
+    }, status === 'rejected');
+  }
+
+  function capitalize(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+
+  loadAdoptions();
+  loadDonations();
+</script>
+</body>
+</html>
